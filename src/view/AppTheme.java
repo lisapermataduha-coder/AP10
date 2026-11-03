@@ -10,16 +10,16 @@ public class AppTheme {
 
     // Warna tema
     public static final Color BACKGROUND =
-            new Color(245, 247, 250);
+            new Color(210, 247, 250);
 
     public static final Color CARD_BACKGROUND =
             Color.WHITE;
 
     public static final Color TEXT_COLOR =
-            new Color(45, 52, 64);
+            new Color(47, 52, 64);
 
-    public static final Color GOLD =
-            new Color(212, 160, 23);
+    public static final Color GOLD=
+            new Color(210, 160, 23);
 
     // Warna berdasarkan role karakter
     public static final Color WARRIOR_COLOR =
@@ -29,20 +29,20 @@ public class AppTheme {
             new Color(220, 230, 255);
 
     public static final Color ARCHER_COLOR =
-            new Color(220, 245, 225);
+            new Color(110, 245, 225);
 
     public static final Color DEFAULT_COLOR =
             new Color(235, 235, 235);
 
     // Font tema
     public static final Font TITLE_FONT =
-            new Font(Font.SANS_SERIF, Font.BOLD, 22);
+            new Font(Font.MONOSPACED, Font.BOLD, 12);
 
     public static final Font NORMAL_FONT =
-            new Font(Font.SANS_SERIF, Font.PLAIN, 14);
+            new Font(Font.MONOSPACED, Font.PLAIN, 14);
 
     public static final Font LEVEL_FONT =
-            new Font(Font.SANS_SERIF, Font.BOLD, 14);
+            new Font(Font.MONOSPACED, Font.BOLD, 17);
 
     // Border kartu karakter
     public static final Border CARD_BORDER =
