@@ -1,4 +1,3 @@
-
 import model.Character;
 import model.CharacterManager;
 import view.MainWindow;
@@ -16,6 +15,8 @@ public class Main {
         manager.addCharacter(new Character("Thor", "Warrior", 3));
         manager.addCharacter(new Character("Luna", "Mage", 8));
         manager.addCharacter(new Character("Robin", "Archer", 1));
+        manager.addCharacter(new Character("Athena", "Archer", 12));
+        manager.addCharacter(new Character("Gatotkaca", "Warrior", 15));
 
         SwingUtilities.invokeLater(() -> {
             MainWindow window = new MainWindow(manager);
