@@ -1,151 +1,154 @@
 package view;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import model.Character;
 import model.CharacterManager;
 
-import javax.swing.*;
-import java.awt.*;
-import java.util.List;
-
 public class MainWindow extends JFrame {
 
-    public MainWindow(CharacterManager characterManager) {
-        setTitle("Character Manager — v0.5");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    private static final String[] ROLES = {"Warrior", "Mage", "Archer"};
 
-        // Panel utama dengan BorderLayout
-        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
-        mainPanel.setBackground(AppTheme.BACKGROUND);
-        mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+    private final CharacterManager manager;
+    private JPanel cardsPanel;
+    private JLabel countLabel;
+    private JLabel statusLabel;
 
-        // 1. NORTH: Header (Judul di kiri, Legenda BoxLayout di kanan)
-        JPanel headerPanel = new JPanel(new BorderLayout(10, 0));
-        headerPanel.setBackground(AppTheme.BACKGROUND);
+    public MainWindow(CharacterManager manager) {
+        super("Character Manager v0.6");
+        this.manager = manager;
 
-        JLabel titleLabel = new JLabel("My Characters");
-        titleLabel.setFont(AppTheme.TITLE_FONT);
-        titleLabel.setForeground(AppTheme.TEXT_COLOR);
-        headerPanel.add(titleLabel, BorderLayout.WEST);
+        initComponents();
 
-        JPanel legendPanel = createLegendPanel();
-        headerPanel.add(legendPanel, BorderLayout.EAST);
-
-        mainPanel.add(headerPanel, BorderLayout.NORTH);
-
-        // 2. CENTER: Daftar karakter dalam JScrollPane
-        JPanel characterPanel = new JPanel(new GridLayout(0, 2, 10, 10));
-        characterPanel.setBackground(AppTheme.BACKGROUND);
-
-        List<Character> characters = characterManager.getAllCharacters();
-        for (Character character : characters) {
-            characterPanel.add(createCharacterCard(character));
-        }
-
-        JScrollPane scrollPane = new JScrollPane(
-                characterPanel,
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
-        );
-        scrollPane.setBorder(null);
-        scrollPane.getViewport().setBackground(AppTheme.BACKGROUND);
-        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-
-        mainPanel.add(scrollPane, BorderLayout.CENTER);
-
-        // 3. SOUTH: Status bar versi v0.5
-        JPanel statusBar = new JPanel(new BorderLayout());
-        statusBar.setBackground(AppTheme.BACKGROUND);
-        statusBar.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(210, 215, 220)),
-                BorderFactory.createEmptyBorder(8, 2, 0, 2)
-        ));
-
-        JLabel totalLabel = new JLabel("Total Karakter: " + characters.size());
-        totalLabel.setFont(AppTheme.NORMAL_FONT);
-        totalLabel.setForeground(AppTheme.TEXT_COLOR);
-
-        JLabel versionLabel = new JLabel("v0.5");
-        versionLabel.setFont(AppTheme.LEVEL_FONT);
-        versionLabel.setForeground(AppTheme.TEXT_COLOR);
-
-        statusBar.add(totalLabel, BorderLayout.WEST);
-        statusBar.add(versionLabel, BorderLayout.EAST);
-
-        mainPanel.add(statusBar, BorderLayout.SOUTH);
-
-        add(mainPanel);
-
-        // Ukuran awal jendela yang responsif
-        setPreferredSize(new Dimension(620, 420));
         pack();
-        setMinimumSize(new Dimension(500, 350));
+        setMinimumSize(new Dimension(820, 420));
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
     }
 
-    // Panel legenda menggunakan BoxLayout (X_AXIS)
+    private void initComponents() {
+        getContentPane().setBackground(AppTheme.BACKGROUND);
+        setLayout(new BorderLayout());
+
+        add(createHeaderPanel(), BorderLayout.NORTH);
+        add(new CharacterFormPanel(manager, this::refreshList), BorderLayout.WEST);
+        add(createListArea(), BorderLayout.CENTER);
+        add(createLegendPanel(), BorderLayout.EAST);
+        add(createStatusPanel(), BorderLayout.SOUTH);
+
+        refreshList();
+    }
+
+    private void refreshList() {
+        cardsPanel.removeAll();
+        for (Character c : manager.getAllCharacters()) {
+            cardsPanel.add(createCharacterLabel(c));
+        }
+        cardsPanel.revalidate();
+        cardsPanel.repaint();
+
+        int total = manager.getTotalCharacters();
+        countLabel.setText(total + " karakter");
+        statusLabel.setText("Total: " + total + " karakter  |  Siap");
+    }
+
+    private JPanel createHeaderPanel() {
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(AppTheme.BACKGROUND);
+        header.setBorder(BorderFactory.createEmptyBorder(16, 16, 8, 16));
+
+        JLabel title = new JLabel("Character Manager");
+        title.setFont(AppTheme.TITLE_FONT);
+        title.setForeground(AppTheme.TEXT_COLOR);
+
+        countLabel = new JLabel(" ");
+        countLabel.setFont(AppTheme.NORMAL_FONT);
+        countLabel.setForeground(AppTheme.GOLD);
+
+        header.add(title, BorderLayout.WEST);
+        header.add(countLabel, BorderLayout.EAST);
+        return header;
+    }
+
+    private JScrollPane createListArea() {
+        cardsPanel = new JPanel(new GridLayout(0, 1, 0, 8));
+        cardsPanel.setBackground(AppTheme.BACKGROUND);
+
+        JPanel holder = new JPanel(new BorderLayout());
+        holder.setBackground(AppTheme.BACKGROUND);
+        holder.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        holder.add(cardsPanel, BorderLayout.NORTH);
+
+        JScrollPane scroll = new JScrollPane(holder);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(AppTheme.BACKGROUND);
+        scroll.setPreferredSize(new Dimension(420, 280));
+        return scroll;
+    }
+
+    private JLabel createCharacterLabel(Character c) {
+        String info = c.getName() + " | " + c.getRole()
+                    + " | Lv." + c.getLevel()
+                    + " | HP:" + c.getHitPoints()
+                    + " | ATK:" + c.getAttackPower();
+
+        JLabel lbl = new JLabel(info);
+        lbl.setFont(c.getLevel() >= AppTheme.GOLD_LEVEL_THRESHOLD ? AppTheme.LEVEL_FONT : AppTheme.NORMAL_FONT);
+        lbl.setForeground(AppTheme.TEXT_COLOR);
+        lbl.setBackground(AppTheme.colorFor(c.getRole()));
+        lbl.setOpaque(true);
+        lbl.setBorder(AppTheme.CARD_BORDER);
+        lbl.setToolTipText("Role: " + c.getRole() + " | Level " + c.getLevel());
+        lbl.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return lbl;
+    }
+
     private JPanel createLegendPanel() {
         JPanel legend = new JPanel();
-        legend.setLayout(new BoxLayout(legend, BoxLayout.X_AXIS));
+        legend.setLayout(new BoxLayout(legend, BoxLayout.Y_AXIS));
         legend.setBackground(AppTheme.BACKGROUND);
+        legend.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 16));
 
-        legend.add(createLegendBadge("Warrior", AppTheme.WARRIOR_COLOR));
-        legend.add(Box.createRigidArea(new Dimension(8, 0)));
-        legend.add(createLegendBadge("Mage", AppTheme.MAGE_COLOR));
-        legend.add(Box.createRigidArea(new Dimension(8, 0)));
-        legend.add(createLegendBadge("Archer", AppTheme.ARCHER_COLOR));
+        JLabel head = new JLabel("Legenda Role");
+        head.setFont(AppTheme.NORMAL_FONT.deriveFont(Font.BOLD));
+        head.setForeground(AppTheme.TEXT_COLOR);
+        legend.add(head);
+        legend.add(Box.createVerticalStrut(8));
 
+        for (String role : ROLES) {
+            JLabel chip = new JLabel(role);
+            chip.setOpaque(true);
+            chip.setBackground(AppTheme.colorFor(role));
+            chip.setForeground(AppTheme.TEXT_COLOR);
+            chip.setFont(AppTheme.NORMAL_FONT);
+            chip.setBorder(AppTheme.CARD_BORDER);
+            legend.add(chip);
+            legend.add(Box.createVerticalStrut(6));
+        }
+        legend.add(Box.createVerticalGlue());
         return legend;
     }
 
-    private JLabel createLegendBadge(String text, Color bgColor) {
-        JLabel badge = new JLabel(" " + text + " ");
-        badge.setOpaque(true);
-        badge.setBackground(bgColor);
-        badge.setForeground(AppTheme.TEXT_COLOR);
-        badge.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-        badge.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(200, 205, 210)),
-                BorderFactory.createEmptyBorder(3, 6, 3, 6)
-        ));
-        return badge;
-    }
+    private JPanel createStatusPanel() {
+        JPanel status = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 6));
+        status.setBackground(new Color(232, 236, 241));
 
-    // Membuat kartu untuk setiap karakter
-    private JPanel createCharacterCard(Character character) {
-        JPanel card = new JPanel();
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-
-        card.setBackground(AppTheme.colorFor(character.getType()));
-        card.setOpaque(true);
-        card.setBorder(AppTheme.CARD_BORDER);
-
-        JLabel nameLabel = new JLabel("Nama: " + character.getName());
-        nameLabel.setFont(AppTheme.NORMAL_FONT);
-        nameLabel.setForeground(AppTheme.TEXT_COLOR);
-
-        JLabel roleLabel = new JLabel("Role: " + character.getType());
-        roleLabel.setFont(AppTheme.NORMAL_FONT);
-        roleLabel.setForeground(AppTheme.TEXT_COLOR);
-
-        JLabel levelLabel = new JLabel("Level: " + character.getLevel());
-        if (character.getLevel() >= AppTheme.GOLD_LEVEL_THRESHOLD) {
-            levelLabel.setForeground(AppTheme.GOLD);
-            levelLabel.setFont(AppTheme.LEVEL_FONT);
-        } else {
-            levelLabel.setForeground(AppTheme.TEXT_COLOR);
-            levelLabel.setFont(AppTheme.NORMAL_FONT);
-        }
-
-        card.setToolTipText(
-                character.getName()
-                + " | Role: " + character.getType()
-                + " | Level: " + character.getLevel()
-        );
-
-        card.add(nameLabel);
-        card.add(roleLabel);
-        card.add(levelLabel);
-
-        return card;
+        statusLabel = new JLabel(" ");
+        statusLabel.setFont(AppTheme.NORMAL_FONT);
+        statusLabel.setForeground(AppTheme.TEXT_COLOR);
+        status.add(statusLabel);
+        return status;
     }
 }
