@@ -1,4 +1,3 @@
-
 package view;
 
 import java.awt.Color;
@@ -20,6 +19,12 @@ public class AppTheme {
 
     public static final Color GOLD =
             new Color(212, 160, 23);
+
+    public static final Color ERROR =
+            new Color(214, 48, 49);
+
+    public static final Color SUCCESS =
+            new Color(0, 148, 50);
 
     // Warna berdasarkan role karakter
     public static final Color WARRIOR_COLOR =
