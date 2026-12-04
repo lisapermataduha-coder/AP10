@@ -1,57 +1,43 @@
-
 package model;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class CharacterManager {
+    private static final int MAX_CHARACTERS = 20;
+    private final List<Character> characters = new ArrayList<>();
 
-    private final ArrayList<Character> characters =
-            new ArrayList<>();
-
-    public boolean addCharacter(Character character) {
+    public void addCharacter(Character character) {
         if (character == null) {
-            return false;
+            throw new IllegalArgumentException("Karakter tidak boleh null");
         }
-
-        if (findByName(character.getName()) != null) {
-            return false;
+        // Validasi Tambahan 1 (Model): Batas maksimal 20 karakter di daftar
+        if (characters.size() >= MAX_CHARACTERS) {
+            throw new IllegalArgumentException("Daftar penuh (maksimal " + MAX_CHARACTERS + " karakter)");
         }
-
+        if (isNameTaken(character.getName())) {
+            throw new IllegalArgumentException("Nama sudah dipakai");
+        }
         characters.add(character);
-        return true;
     }
 
-    public Character findByName(String name) {
+    public boolean isNameTaken(String name) {
         if (name == null) {
-            return null;
+            return false;
         }
-
-        for (Character character : characters) {
-            if (character.getName().equalsIgnoreCase(name)) {
-                return character;
+        for (Character c : characters) {
+            if (c.getName().equalsIgnoreCase(name.trim())) {
+                return true;
             }
         }
-
-        return null;
-    }
-
-    public boolean removeCharacter(String name) {
-        Character character = findByName(name);
-
-        if (character == null) {
-            return false;
-        }
-
-        characters.remove(character);
-        return true;
-    }
-
-    public int getTotalCharacters() {
-        return characters.size();
+        return false;
     }
 
     public List<Character> getAllCharacters() {
         return new ArrayList<>(characters);
+    }
+
+    public int getTotalCharacters() {
+        return characters.size();
     }
 }
