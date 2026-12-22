@@ -1,5 +1,31 @@
-Wireframe tata letak aplikasi terdiri dari bagian atas untuk judul dan legenda warna role, bagian tengah berisi area scroll dengan kisi dua kolom kartu karakter, serta bagian bawah untuk status bar jumlah karakter dan versi aplikasi.
-Struktur Panel Bersarang (Nested Panels) karna Aplikasi menggunakan mainPanel dengan BorderLayout sebagai kerangka utama jendela yang membagi layar menjadi tiga wilayah: NORTH, CENTER, dan SOUTH. Bagian NORTH diisi oleh headerPanel (BorderLayout) yang menempatkan judul di sisi kiri (WEST) dan legendPanel (BoxLayout sumbu-X) di sisi kanan (EAST). Bagian CENTER memuat JScrollPane yang membungkus characterPanel (GridLayout 2 kolom) berisi kartu-kartu karakter yang masing-masing disusun secara vertikal menggunakan BoxLayout sumbu-Y. Bagian SOUTH ditempati oleh statusBar (BorderLayout) untuk menampilkan jumlah total karakter di kiri dan label versi v0.5 di kanan.
-Panel tambahan seperti headerPanel, legendPanel, dan statusBar digunakan untuk menyajikan keterangan warna role serta informasi ringkas tanpa memakan banyak ruang layar. Penggunaan null layout ditolak karena koordinatnya kaku saat jendela diubah ukurannya, sementara FlowLayout ditolak untuk daftar kartu karena akan menyusun kartu memanjang satu baris ke samping.
-Berdasarkan pengamatan resize, pada ukuran default (620x420) dua kolom kartu tampil sejajar dengan scrollbar aktif sesuai prediksi. Saat diperkecil hingga batas minimum (500x350), kartu menyempit proporsional tanpa bertumpuk dan teks tetap terbaca utuh. Saat jendela dimaksimalkan (maximize), wilayah NORTH dan SOUTH melebar dengan tinggi tetap sementara CENTER meluas sehingga seluruh delapan kartu terlihat penuh tanpa perlu scroll.
-https://docs.google.com/document/d/1H_pY486c3oFjghPtOtbyll9w1sazVwjt75jAtuOyQgg/edit?usp=sharing
+## TP12
+
+### Wireframe
+```text
++----------------------------------------------------+
+| NORTH: My Characters (Header)                      |
++-------------------------------------+--------------+
+| CENTER: Daftar Karakter (JScrollPane| EAST:        |
+|  +--------------+  +--------------+ | Legenda Role |
+|  | Kartu 1      |  | Kartu 2      | | [WARRIOR]    |
+|  +--------------+  +--------------+ | [MAGE]       |
+|  +--------------+  +--------------+ | [ARCHER]     |
+|  | Kartu 3      |  | Kartu 4      | | (BoxLayout   |
+|  +--------------+  +--------------+ |  Y_AXIS)     |
++-------------------------------------+--------------+
+| SOUTH: Total Karakter: 8                      v0.5 |
++----------------------------------------------------+
+
+Struktur Panel Bersarang
+Aplikasi menggunakan BorderLayout sebagai layout utama (mainPanel) yang terbagi menjadi empat wilayah: NORTH untuk header judul, CENTER untuk JScrollPane berisi wrapperPanel dan grid karakter (GridLayout 2 kolom), EAST untuk legenda berbasis BoxLayout.Y_AXIS yang diturunkan dari CharacterType.values(), serta SOUTH untuk status bar. Daftar kartu diletakkan di wilayah NORTH dari wrapperPanel agar tinggi kartu tidak dipaksa melar saat jendela diperbesar. Sementara itu, komponen legenda menggunakan strut untuk jarak antar badge dan glue di bagian bawah agar semua item tetap rata atas.
+
+Alasan Panel Tambahan dan Layout yang Ditolak
+Saya menggunakan BoxLayout.Y_AXIS untuk panel legenda karena komponen disusun satu kolom dari atas ke bawah dengan ukuran alami masing-masing. Saya menolak GridLayout untuk legenda karena akan memaksa seluruh badge memiliki tinggi dan lebar yang seragam secara kaku serta memenuhi seluruh ruang vertikal EAST saat jendela dilebarkan.
+
+Screenshot
+![Awalbuka](<awal buka.png>)
+![dilebarkan](lebar.png)
+![di kecilkan](kecil.png)
+
+Link Google Docs Bagian D
+https://docs.google.com/document/d/1H_pY486c3oFjghPtOtbyll9w1sazVwjt75jAtuOyQgg/edit?tab=t.0
