@@ -1,5 +1,6 @@
-
 package view;
+
+import model.CharacterType;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -20,6 +21,12 @@ public class AppTheme {
 
     public static final Color GOLD =
             new Color(212, 160, 23);
+
+    public static final Color BORDER_COLOR =
+            new Color(210, 215, 220);
+
+    public static final Color BADGE_BORDER_COLOR =
+            new Color(200, 205, 210);
 
     // Warna berdasarkan role karakter
     public static final Color WARRIOR_COLOR =
@@ -44,21 +51,28 @@ public class AppTheme {
     public static final Font LEVEL_FONT =
             new Font(Font.SANS_SERIF, Font.BOLD, 14);
 
+    public static final Font BADGE_FONT =
+            new Font(Font.SANS_SERIF, Font.BOLD, 12);
+
     // Border kartu karakter
     public static final Border CARD_BORDER =
             BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(
-                            new Color(210, 215, 220)
-                    ),
-                    BorderFactory.createEmptyBorder(
-                            10, 12, 10, 12
-                    )
+                    BorderFactory.createLineBorder(BORDER_COLOR),
+                    BorderFactory.createEmptyBorder(10, 12, 10, 12)
             );
 
     // Batas level untuk teks emas
     public static final int GOLD_LEVEL_THRESHOLD = 5;
 
-    // Menentukan warna berdasarkan role
+    // Menentukan warna berdasarkan enum CharacterType
+    public static Color colorFor(CharacterType type) {
+        if (type == null) {
+            return DEFAULT_COLOR;
+        }
+        return colorFor(type.name());
+    }
+
+    // Menentukan warna berdasarkan role (String)
     public static Color colorFor(String role) {
         if (role == null) {
             return DEFAULT_COLOR;
